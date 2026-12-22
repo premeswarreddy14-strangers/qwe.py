@@ -165,77 +165,136 @@ elif page == "Health Monitoring":
 # --------------------------------
 # RISK PREDICTION
 # --------------------------------
-
 elif page == "Risk Prediction":
 
     st.header("📊 Basic Health Risk Assessment")
 
     st.write(
         "Select the symptoms you are experiencing "
-        "to receive a basic safety assessment."
+        "to receive individual safety information."
     )
 
-    fever = st.checkbox("Fever")
-    cough = st.checkbox("Cough")
-    headache = st.checkbox("Headache")
-    tiredness = st.checkbox("Tiredness")
-    breathing = st.checkbox("Difficulty breathing")
-    chest_pain = st.checkbox("Chest pain")
-    fainting = st.checkbox("Fainting or severe dizziness")
+    st.warning(
+        "Educational information only. This tool cannot diagnose illnesses."
+    )
+
+    # Individual symptom selection
+    fever = st.checkbox("🌡️ Fever")
+    cough = st.checkbox("😷 Cough")
+    headache = st.checkbox("🤕 Headache")
+    tiredness = st.checkbox("😴 Tiredness")
+    breathing = st.checkbox("🫁 Difficulty breathing")
+    chest_pain = st.checkbox("❤️ Chest pain")
+    fainting = st.checkbox("⚠️ Fainting or severe dizziness")
 
     st.markdown("---")
 
     if st.button("Predict Health Risk"):
 
-        symptoms = [
-            fever,
-            cough,
-            headache,
-            tiredness,
-            breathing,
-            chest_pain,
-            fainting
+        symptoms = {
+            "Fever": fever,
+            "Cough": cough,
+            "Headache": headache,
+            "Tiredness": tiredness,
+            "Difficulty breathing": breathing,
+            "Chest pain": chest_pain,
+            "Fainting or severe dizziness": fainting
+        }
+
+        recommendations = {
+            "Fever": (
+                "Monitor your temperature and drink fluids if appropriate. "
+                "Seek medical advice if symptoms are severe or persistent."
+            ),
+
+            "Cough": (
+                "Rest and monitor your symptoms. "
+                "Seek medical advice if the cough worsens or persists."
+            ),
+
+            "Headache": (
+                "Rest and drink water. Tell a trusted adult if the headache "
+                "is severe, unusual, or persistent."
+            ),
+
+            "Tiredness": (
+                "Maintain a regular sleep routine and balanced meals. "
+                "Consult a healthcare professional if tiredness continues."
+            ),
+
+            "Difficulty breathing": (
+                "URGENT: Tell a trusted adult and seek emergency medical care."
+            ),
+
+            "Chest pain": (
+                "URGENT: Chest pain needs immediate medical assessment. "
+                "Contact emergency services."
+            ),
+
+            "Fainting or severe dizziness": (
+                "URGENT: Seek immediate medical assessment and tell a trusted adult."
+            )
+        }
+
+        selected = [
+            symptom for symptom, value in symptoms.items()
+            if value
         ]
 
-        symptom_count = sum(symptoms)
+        if not selected:
 
-        st.subheader("Assessment Result")
-
-        # Emergency warning symptoms
-        if breathing or chest_pain or fainting:
-
-            st.error(
-                "URGENT: These symptoms can indicate a serious "
-                "medical problem. Seek emergency medical help now."
-            )
-
-        elif symptom_count >= 3:
-
-            st.warning(
-                "Several symptoms selected. Arrange a medical "
-                "assessment, especially if symptoms are worsening."
-            )
-
-        elif symptom_count > 0:
-
-            st.info(
-                "Some symptoms selected. Monitor how you feel "
-                "and contact a healthcare professional if needed."
-            )
+            st.info("Please select at least one symptom.")
 
         else:
 
-            st.success(
-                "No listed symptoms selected. "
-                "This does not guarantee that there is no health problem."
+            st.subheader("Individual Symptom Assessment")
+
+            for symptom in selected:
+
+                st.markdown(f"### {symptom}")
+
+                if symptom in [
+                    "Difficulty breathing",
+                    "Chest pain",
+                    "Fainting or severe dizziness"
+                ]:
+
+                    st.error("Urgent medical attention recommended.")
+
+                else:
+
+                    st.warning("Monitor symptoms and consider medical advice.")
+
+                st.write(recommendations[symptom])
+
+                st.markdown("---")
+
+            st.subheader("Assessment Summary")
+
+            st.write(
+                f"Total selected symptoms: {len(selected)}"
             )
 
-        st.caption(
-            "This is a rule-based educational assessment, "
-            "not a clinically validated AI prediction."
-        )
+            if any(s in selected for s in [
+                "Difficulty breathing",
+                "Chest pain",
+                "Fainting or severe dizziness"
+            ]):
 
-# --------------------------------
+                st.error(
+                    "One or more urgent symptoms were selected. "
+                    "Please seek emergency medical care now."
+                )
+
+            else:
+
+                st.success(
+                    "No urgent symptoms from this checklist were selected. "
+                    "This does not rule out a health problem."
+                )
+
+            
+#---------------------------------
 # HEALTHCARE CHATBOT
 # --------------------------------
 
